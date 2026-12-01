@@ -45,10 +45,14 @@ def custom_exception_handler(exc, context):
     request = context["request"]
     username = request.user.username or "гість"
     error_fields = ", ".join(response.data["errors"]) or "-"
+    # Пишемо шаблон маршруту (наприклад, api/recipes/<int:pk>/), а не
+    # реальну адресу запиту: в адресі можуть опинитися id, токени чи
+    # інші дані користувача, яким не місце в логах.
+    route = request.resolver_match.route if request.resolver_match else "-"
     logger.warning(
         "%s %s -> %s (користувач: %s, поля з помилками: %s)",
         request.method,
-        request.path,
+        route,
         response.status_code,
         username,
         error_fields,
